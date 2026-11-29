@@ -1,0 +1,36 @@
+name: Build Kernel Module
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+
+    - name: 安装内核头文件和编译依赖
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y build-essential linux-headers-$(uname -r)
+
+    - name: 编译内核模块
+      run: |
+        make
+
+    - name: 查找并验证 .ko 文件
+      run: |
+        echo "查找生成的 .ko 文件:"
+        find . -name "*.ko"
+        ls -la
+
+    - name: 上传 .ko 文件作为 Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: kernel-module-ko
+        path: "**/*.ko"   # 如果你的 .ko 在特定文件夹，请修改路径
