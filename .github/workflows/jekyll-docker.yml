@@ -1,0 +1,38 @@
+name: Build Kernel Module
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch: # 允许你在网页上手动点击按钮触发编译
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 1. 检出代码
+      uses: actions/checkout@v4
+
+    - name: 2. 安装依赖和内核头文件
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y build-essential linux-headers-$(uname -r)
+
+    - name: 3. 编译内核模块
+      run: |
+        make
+
+    - name: 4. 查找并显示生成的 .ko 文件
+      run: |
+        echo "====== 寻找生成的 .ko 文件 ======"
+        find . -name "*.ko"
+        ls -la
+
+    - name: 5. 上传 .ko 文件
+      uses: actions/upload-artifact@v4
+      with:
+        name: kernel-module-ko
+        path: "**/*.ko"   # 自动抓取目录下所有的 .ko 文件
+        if-no-files-found: error # 如果没找到 .ko，直接报错提示你
